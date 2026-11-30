@@ -1,0 +1,65 @@
+---
+// Renders only when the global switch is on and at least one testimonial
+// is published.
+import { listTestimonials, testimonialsEnabled } from '../lib/db';
+
+const testimonials = (await testimonialsEnabled()) ? await listTestimonials(true) : [];
+---
+
+{
+  testimonials.length > 0 && (
+    <section class="section" aria-labelledby="testimonials-heading">
+      <div class="container">
+        <p class="label">Testimonials</p>
+        <h2 id="testimonials-heading">What clients say</h2>
+        <ul class="testimonials">
+          {testimonials.map((t) => (
+            <li>
+              <figure>
+                <blockquote>
+                  <p>{t.quote}</p>
+                </blockquote>
+                <figcaption>
+                  {t.name}
+                  {t.company && <span class="muted">, {t.company}</span>}
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .testimonials {
+    display: grid;
+    gap: var(--space-6);
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 48rem) {
+    .testimonials {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  figure {
+    margin: 0;
+    padding-left: var(--space-5);
+    border-left: 2px solid var(--color-text);
+  }
+  blockquote {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-lg);
+    line-height: 1.5;
+  }
+  figcaption {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-bold);
+  }
+  figcaption .muted {
+    font-weight: var(--weight-normal);
+  }
+</style>

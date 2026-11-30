@@ -1,0 +1,26 @@
+---
+// One project image with srcset. All project images are 4:3.
+import { imageSrcset, imageUrl } from '../lib/images';
+
+interface Props {
+  image: { key: string; ext: string };
+  alt: string;
+  /** The `sizes` attribute: how wide the image is displayed. */
+  sizes: string;
+  /** Load immediately. Use only for the first visible image on a page. */
+  eager?: boolean;
+}
+
+const { image, alt, sizes, eager = false } = Astro.props;
+---
+
+<img
+  src={imageUrl(image, 960)}
+  srcset={imageSrcset(image)}
+  sizes={sizes}
+  width="1920"
+  height="1440"
+  alt={alt}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+/>

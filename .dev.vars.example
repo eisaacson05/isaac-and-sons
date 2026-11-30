@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars.
+# Skips the Cloudflare Access check on /admin. Only honored by `astro dev`;
+# production builds do not contain the bypass code at all.
+ADMIN_AUTH_BYPASS=true

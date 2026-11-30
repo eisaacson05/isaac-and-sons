@@ -1,0 +1,188 @@
+---
+import Base from '../layouts/Base.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { env } from 'cloudflare:workers';
+import {
+  readContactForm,
+  sendContactEmail,
+  validateContact,
+  verifyTurnstile,
+  type ContactErrors,
+  type ContactFields,
+} from '../lib/contact';
+import { markSubmissionEmailed, saveSubmission } from '../lib/db';
+import { site } from '../site.config';
+
+let fields: ContactFields = { name: '', email: '', message: '' };
+let errors: ContactErrors = {};
+const sent = Astro.url.searchParams.has('sent');
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+
+  // Honeypot: real visitors never see or fill this field.
+  if (form.get('fax')) return Astro.redirect('/contact?sent');
+
+  fields = readContactForm(form);
+  errors = validateContact(fields);
+
+  if (Object.keys(errors).length === 0) {
+    const token = String(form.get('cf-turnstile-response') ?? '');
+    if (!(await verifyTurnstile(token, Astro.clientAddress))) {
+      errors.form = 'The spam check did not pass. Please try again.';
+    }
+  }
+
+  if (Object.keys(errors).length === 0) {
+    const id = await saveSubmission(fields.name, fields.email, fields.message);
+    // The submission is already saved, so a failed email must not fail the request.
+    try {
+      await sendContactEmail(fields);
+      await markSubmissionEmailed(id);
+    } catch (error) {
+      console.error('Contact email failed', error);
+    }
+    return Astro.redirect('/contact?sent');
+  }
+}
+---
+
+<Base
+  title="Contact"
+  description="Get in touch with Isaac & Sons Design in Minneapolis about a custom design and fabrication project."
+>
+  <script
+    slot="head"
+    src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+    async
+    defer
+    is:inline></script>
+
+  <section class="section">
+    <div class="container contact">
+      <div>
+        <h1>Contact</h1>
+        <div class="prose">
+          <p class="lead">Tell me what you want made.</p>
+          <p>
+            A rough description is fine: what it is, about how big, and when you need it. If
+            you're in Minnesota, I'm glad to meet in person and talk it through.
+          </p>
+          <p class="todo">TODO: say how quickly I usually reply.</p>
+        </div>
+
+        {
+          sent ? (
+            <p class="notice notice--success" role="status">
+              Thanks. Your message was sent, and I'll get back to you by email.
+            </p>
+          ) : (
+            <form method="post" class="contact__form">
+              {errors.form && (
+                <p class="notice notice--error" role="alert">
+                  {errors.form}
+                </p>
+              )}
+
+              <div class="field">
+                <label for="name">Name</label>
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  required
+                  maxlength="200"
+                  value={fields.name}
+                  aria-invalid={errors.name ? 'true' : undefined}
+                  aria-describedby={errors.name ? 'name-error' : undefined}
+                />
+                {errors.name && <p class="field-error" id="name-error">{errors.name}</p>}
+              </div>
+
+              <div class="field">
+                <label for="email">Email</label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  required
+                  maxlength="320"
+                  value={fields.email}
+                  aria-invalid={errors.email ? 'true' : undefined}
+                  aria-describedby={errors.email ? 'email-error' : undefined}
+                />
+                {errors.email && <p class="field-error" id="email-error">{errors.email}</p>}
+              </div>
+
+              <div class="field">
+                <label for="message">Message</label>
+                <textarea
+                  id="message"
+                  name="message"
+                  required
+                  maxlength="5000"
+                  aria-invalid={errors.message ? 'true' : undefined}
+                  aria-describedby={errors.message ? 'message-error' : undefined}
+                  set:text={fields.message}
+                />
+                {errors.message && <p class="field-error" id="message-error">{errors.message}</p>}
+              </div>
+
+              <div class="visually-hidden" aria-hidden="true">
+                <label for="fax">Leave this field empty</label>
+                <input id="fax" name="fax" type="text" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <div class="cf-turnstile field" data-sitekey={env.TURNSTILE_SITE_KEY} />
+
+              <button class="button" type="submit">Send message</button>
+            </form>
+          )
+        }
+      </div>
+
+      <aside class="contact__details" aria-label="Contact details">
+        <p class="label">Email</p>
+        <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+        <p class="label">Location</p>
+        <p>{site.location}</p>
+        {
+          site.social.some((link) => link.url) && (
+            <>
+              <p class="label">Elsewhere</p>
+              <SocialLinks />
+            </>
+          )
+        }
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .contact {
+    display: grid;
+    gap: var(--space-7);
+  }
+  .contact__form {
+    max-width: var(--width-text);
+    margin-top: var(--space-6);
+  }
+  .notice {
+    max-width: var(--width-text);
+    margin-top: var(--space-6);
+  }
+  .contact__details p:not(.label) {
+    margin-bottom: var(--space-5);
+  }
+  @media (min-width: 56rem) {
+    .contact {
+      grid-template-columns: 2fr 1fr;
+    }
+    .contact__details {
+      padding-top: var(--space-2);
+    }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+// Grid of project cards: cover image and title, linking to the project page.
+import type { ProjectCard } from '../lib/db';
+import { imageAlt } from '../lib/images';
+import ProjectImage from './ProjectImage.astro';
+
+interface Props {
+  projects: ProjectCard[];
+}
+
+const { projects } = Astro.props;
+---
+
+<ul class="project-grid">
+  {
+    projects.map((project, index) => (
+      <li>
+        <a class="card" href={`/portfolio/${project.slug}`}>
+          <ProjectImage
+            image={{ key: project.cover_key, ext: project.cover_ext }}
+            alt={imageAlt(project.cover_alt, project.title, project.cover_number, project.image_count)}
+            sizes="(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw"
+            eager={index === 0}
+          />
+          <span class="card__title">{project.title}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .card {
+    display: block;
+    text-decoration: none;
+  }
+  .card :global(img) {
+    background: var(--color-line);
+    border-radius: var(--radius);
+  }
+  .card__title {
+    display: block;
+    margin-top: var(--space-3);
+    font-weight: var(--weight-bold);
+  }
+  .card:hover .card__title {
+    text-decoration: underline;
+  }
+</style>

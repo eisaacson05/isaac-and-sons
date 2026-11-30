@@ -1,0 +1,30 @@
+---
+import { site } from '../site.config';
+
+// Links without a URL in the site config are not rendered.
+const links = site.social.filter((link) => link.url);
+---
+
+{
+  links.length > 0 && (
+    <ul class="social">
+      {links.map((link) => (
+        <li>
+          <a href={link.url} rel="noopener">
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .social {
+    display: flex;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

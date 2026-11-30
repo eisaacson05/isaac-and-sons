@@ -1,0 +1,162 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectImage from '../../components/ProjectImage.astro';
+import { getPublishedProject, listImages } from '../../lib/db';
+import { imageAlt, imageUrl } from '../../lib/images';
+import { renderMarkdown } from '../../lib/markdown';
+
+// Drafts are not found here: getPublishedProject only returns published projects.
+const project = await getPublishedProject(Astro.params.slug!);
+if (!project) return Astro.rewrite('/404');
+
+const images = await listImages(project.id);
+const cover = images.find((image) => image.is_cover) ?? images[0];
+const descriptionHtml = renderMarkdown(project.description);
+const metaDescription =
+  descriptionHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 155) ||
+  `${project.title}, a project by Isaac & Sons Design.`;
+---
+
+<Base title={project.title} description={metaDescription} image={imageUrl(cover, 1920)}>
+  <article class="section">
+    <div class="container">
+      <p class="label"><a href="/portfolio">Portfolio</a></p>
+      <h1>{project.title}</h1>
+      <div class="prose description" set:html={descriptionHtml} />
+
+      <ul class="project-grid gallery">
+        {
+          images.map((image, index) => (
+            <li>
+              <a href={imageUrl(image, 1920)} data-lightbox>
+                <ProjectImage
+                  image={image}
+                  alt={imageAlt(image.alt, project.title, index + 1, images.length)}
+                  sizes="(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw"
+                  eager={index === 0}
+                />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </article>
+
+  <dialog class="lightbox" aria-label="Image viewer">
+    <img class="lightbox__image" alt="" />
+    <p class="lightbox__count" aria-live="polite"></p>
+    <button class="lightbox__button lightbox__close" type="button" aria-label="Close">
+      &times;
+    </button>
+    <button class="lightbox__button lightbox__prev" type="button" aria-label="Previous image">
+      &larr;
+    </button>
+    <button class="lightbox__button lightbox__next" type="button" aria-label="Next image">
+      &rarr;
+    </button>
+  </dialog>
+</Base>
+
+<script>
+  import '../../scripts/lightbox';
+</script>
+
+<style>
+  .label a {
+    text-decoration: none;
+  }
+  .label a:hover {
+    text-decoration: underline;
+  }
+  .gallery {
+    margin-top: var(--space-6);
+  }
+  .gallery a {
+    display: block;
+    cursor: zoom-in;
+  }
+  .gallery :global(img) {
+    background: var(--color-line);
+    border-radius: var(--radius);
+  }
+
+  /* Stop the page scrolling behind the open lightbox. */
+  :global(html:has(.lightbox[open])) {
+    overflow: hidden;
+  }
+
+  .lightbox {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--color-overlay);
+    color: var(--color-overlay-text);
+  }
+  .lightbox[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lightbox__image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .lightbox__count {
+    position: absolute;
+    left: var(--space-4);
+    top: var(--space-4);
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+  .lightbox__button {
+    position: absolute;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--color-overlay-text);
+    border-radius: var(--radius);
+    background: var(--color-overlay);
+    color: var(--color-overlay-text);
+    font: inherit;
+    font-size: var(--text-lg);
+    line-height: 1;
+    cursor: pointer;
+  }
+  .lightbox__button:focus-visible {
+    outline-color: var(--color-overlay-text);
+  }
+  .lightbox__close {
+    top: var(--space-3);
+    right: var(--space-3);
+  }
+  .lightbox__prev,
+  .lightbox__next {
+    bottom: var(--space-3);
+  }
+  .lightbox__prev {
+    right: calc(var(--space-3) + 3.5rem);
+  }
+  .lightbox__next {
+    right: var(--space-3);
+  }
+  @media (min-width: 48rem) {
+    .lightbox__prev,
+    .lightbox__next {
+      top: 50%;
+      bottom: auto;
+      transform: translateY(-50%);
+    }
+    .lightbox__prev {
+      left: var(--space-3);
+      right: auto;
+    }
+  }
+</style>

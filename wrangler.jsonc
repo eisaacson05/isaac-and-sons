@@ -1,0 +1,32 @@
+// The top level is the LOCAL environment. Staging and production are under "env"
+// and are selected at build time: CLOUDFLARE_ENV=staging npm run build
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "isaac-sons-site-local",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "./dist", "binding": "ASSETS" },
+
+  "vars": {
+    "ENVIRONMENT": "local",
+    // Cloudflare's public Turnstile test keys (always pass).
+    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+    "TURNSTILE_SECRET_KEY": "1x0000000000000000000000000000000AA",
+    "CONTACT_TO_EMAIL": "owner@example.com",
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    // Set to "true" in .dev.vars to skip the Access check in `astro dev`.
+    "ADMIN_AUTH_BYPASS": "false"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "isaac-sons-db-local",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "isaac-sons-images-local" }],
+  "send_email": [{ "name": "EMAIL" }]
+}

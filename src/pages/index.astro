@@ -1,0 +1,130 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
+import Testimonials from '../components/Testimonials.astro';
+import { listPublishedProjects } from '../lib/db';
+import { site, staticImages } from '../site.config';
+
+const recent = await listPublishedProjects(3);
+
+// LocalBusiness structured data: Minneapolis, no street address, serving Minnesota.
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: site.name,
+  description: site.description,
+  url: site.url,
+  email: site.email,
+  image: new URL(staticImages.social.src, site.url).href,
+  founder: { '@type': 'Person', name: site.owner },
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Minneapolis',
+    addressRegion: 'MN',
+    addressCountry: 'US',
+  },
+  areaServed: { '@type': 'State', name: 'Minnesota' },
+  sameAs: site.social.map((link) => link.url).filter(Boolean),
+};
+---
+
+<Base>
+  <script
+    slot="head"
+    type="application/ld+json"
+    is:inline
+    set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')}
+  />
+
+  <section class="section">
+    <div class="container">
+      <p class="label">Custom design and fabrication &middot; Minneapolis</p>
+      <h1>{site.tagline}</h1>
+      <div class="prose">
+        <p class="lead">
+          I'm Eric Isaacson, and Isaac &amp; Sons Design is my one-person shop in Minneapolis. I
+          design and build custom pieces, primarily in wood, using CNC machining alongside
+          traditional woodworking.
+        </p>
+        <p>
+          I take on work for businesses and for individuals who want something specific made.
+        </p>
+      </div>
+      <div class="actions">
+        <a class="button" href="/contact">Tell me about your project</a>
+        <a class="button button--quiet" href="/portfolio">See the work</a>
+      </div>
+    </div>
+  </section>
+
+  {
+    recent.length > 0 && (
+      <section class="section" aria-labelledby="recent-heading">
+        <div class="container">
+          <p class="label">Portfolio</p>
+          <h2 id="recent-heading">Recent projects</h2>
+          <ProjectGrid projects={recent} />
+          <div class="actions">
+            <a class="button button--quiet" href="/portfolio">
+              All projects
+            </a>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section" aria-labelledby="local-heading">
+    <div class="container local">
+      <div class="prose">
+        <p class="label">Minnesota</p>
+        <h2 id="local-heading">Local, and happy to sit down</h2>
+        <p>
+          I most like working with people here in Minnesota, face to face. We sit down, talk
+          through what you need, and sort out the details before I cut anything.
+        </p>
+        <p>If you're nearby, that's how I'd like to start.</p>
+      </div>
+      <img
+        src={staticImages.minnesota.src}
+        width={staticImages.minnesota.width}
+        height={staticImages.minnesota.height}
+        alt={staticImages.minnesota.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  </section>
+
+  <Testimonials />
+
+  <section class="section" aria-labelledby="contact-heading">
+    <div class="container">
+      <div class="prose">
+        <h2 id="contact-heading">Have something specific in mind?</h2>
+        <p>
+          Tell me what you want made. A rough description is enough to start the conversation.
+        </p>
+      </div>
+      <div class="actions">
+        <a class="button" href="/contact">Get in touch</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .local {
+    display: grid;
+    gap: var(--space-6);
+    align-items: center;
+  }
+  .local img {
+    border-radius: var(--radius);
+  }
+  @media (min-width: 56rem) {
+    .local {
+      grid-template-columns: 1fr 2fr;
+    }
+  }
+</style>

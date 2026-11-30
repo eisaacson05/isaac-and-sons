@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+import { listPublishedProjects } from '../../lib/db';
+
+// Newest first. To paginate later, pass a limit and offset here.
+const projects = await listPublishedProjects();
+---
+
+<Base title="Portfolio" description="Custom design and fabrication projects by Isaac & Sons Design.">
+  <section class="section">
+    <div class="container">
+      <h1>Portfolio</h1>
+      {
+        projects.length > 0 ? (
+          <ProjectGrid projects={projects} />
+        ) : (
+          <div class="empty">
+            <p class="label">Nothing here yet</p>
+            <p class="lead">The first projects are still on the bench.</p>
+            <p>
+              Photos will go up as work is finished. In the meantime, if you have something you
+              want made, I'd like to hear about it.
+            </p>
+            <div class="actions">
+              <a class="button" href="/contact">
+                Get in touch
+              </a>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .empty {
+    max-width: var(--width-text);
+    margin-top: var(--space-6);
+    padding: var(--space-6);
+    border: var(--line);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+</style>

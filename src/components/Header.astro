@@ -1,0 +1,62 @@
+---
+import Logo from './Logo.astro';
+
+const links = [
+  { href: '/portfolio', label: 'Portfolio' },
+  { href: '/about', label: 'About' },
+  { href: '/contact', label: 'Contact' },
+];
+const path = Astro.url.pathname;
+---
+
+<header class="header">
+  <div class="container header__inner">
+    <a class="header__logo" href="/" aria-label="Isaac & Sons Design, home"><Logo /></a>
+    <nav aria-label="Main">
+      <ul class="header__nav">
+        {
+          links.map((link) => (
+            <li>
+              <a href={link.href} aria-current={path.startsWith(link.href) ? 'page' : undefined}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header {
+    border-bottom: var(--line);
+  }
+  .header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+    padding-block: var(--space-4);
+  }
+  .header__logo {
+    text-decoration: none;
+  }
+  .header__nav {
+    display: flex;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .header__nav a {
+    display: block;
+    padding-block: var(--space-2);
+    text-decoration: none;
+  }
+  .header__nav a:hover,
+  .header__nav a[aria-current='page'] {
+    text-decoration: underline;
+  }
+</style>

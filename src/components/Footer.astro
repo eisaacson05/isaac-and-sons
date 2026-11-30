@@ -1,0 +1,36 @@
+---
+import { site } from '../site.config';
+import SocialLinks from './SocialLinks.astro';
+---
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <p>
+      {site.name}<br />
+      {site.location}
+    </p>
+    <p>
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+    </p>
+    <SocialLinks />
+    <p class="muted">&copy; {new Date().getFullYear()} {site.owner}</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: var(--space-8);
+    border-top: var(--line);
+    font-size: var(--text-sm);
+  }
+  .footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-7);
+    padding-block: var(--space-6);
+  }
+  .footer p {
+    margin: 0;
+  }
+</style>
