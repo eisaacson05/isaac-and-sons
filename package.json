@@ -14,7 +14,11 @@
     "test": "vitest run",
     "test:e2e": "rm -rf .wrangler/e2e && wrangler d1 migrations apply DB --local --persist-to .wrangler/e2e && playwright test",
     "migrate": "wrangler d1 migrations apply DB --local",
-    "seed": "node scripts/seed.mjs"
+    "seed": "node scripts/seed.mjs",
+    "ci:build": "npm test && npm run check && astro build",
+    "ci:deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "deploy:staging": "CLOUDFLARE_ENV=staging npm run ci:build && npm run ci:deploy",
+    "deploy:production": "CLOUDFLARE_ENV=production npm run ci:build && npm run ci:deploy"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",

@@ -28,7 +28,8 @@ export async function verifyTurnstile(token: string, ip: string): Promise<boolea
   if (!token) return false;
   const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST',
-    body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: token, remoteip: ip }),
+    // The secret key is a Worker secret in staging and production.
+    body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY ?? '', response: token, remoteip: ip }),
   });
   const result = await response.json<{ success: boolean }>();
   return result.success;
@@ -36,9 +37,13 @@ export async function verifyTurnstile(token: string, ip: string): Promise<boolea
 
 /** Email the submission to Eric. Throws if sending fails. */
 export async function sendContactEmail(fields: ContactFields): Promise<void> {
+  // Eric's personal address is a Worker secret, so it stays out of the repo.
+  const to = env.CONTACT_TO_EMAIL;
+  if (!to) throw new Error('CONTACT_TO_EMAIL is not set');
+
   await env.EMAIL.send({
     from: { email: site.fromEmail, name: site.name },
-    to: env.CONTACT_TO_EMAIL,
+    to,
     replyTo: fields.email,
     subject: `Website contact from ${fields.name}`,
     text: `Name: ${fields.name}\nEmail: ${fields.email}\n\n${fields.message}\n`,

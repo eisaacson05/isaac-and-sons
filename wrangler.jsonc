@@ -28,5 +28,60 @@
     }
   ],
   "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "isaac-sons-images-local" }],
-  "send_email": [{ "name": "EMAIL" }]
+  "send_email": [{ "name": "EMAIL" }],
+
+  // Secrets (set by scripts/provision.mjs, never in this file):
+  // TURNSTILE_SECRET_KEY, CONTACT_TO_EMAIL
+  "env": {
+    "staging": {
+      "name": "isaac-sons-site-staging",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "staging.isaacandsonsdesign.com", "custom_domain": true }],
+      "observability": { "enabled": true },
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "TURNSTILE_SITE_KEY": "TODO",
+        "ACCESS_TEAM_DOMAIN": "TODO",
+        "ACCESS_AUD": "TODO"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "isaac-sons-db-staging",
+          "database_id": "TODO",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "isaac-sons-images-staging" }],
+      "send_email": [{ "name": "EMAIL" }]
+    },
+    "production": {
+      "name": "isaac-sons-site-production",
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [
+        { "pattern": "isaacandsonsdesign.com", "custom_domain": true },
+        // www only redirects to the bare domain (see src/middleware.ts).
+        { "pattern": "www.isaacandsonsdesign.com", "custom_domain": true }
+      ],
+      "observability": { "enabled": true },
+      "vars": {
+        "ENVIRONMENT": "production",
+        "TURNSTILE_SITE_KEY": "TODO",
+        "ACCESS_TEAM_DOMAIN": "TODO",
+        "ACCESS_AUD": "TODO"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "isaac-sons-db-production",
+          "database_id": "TODO",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "isaac-sons-images-production" }],
+      "send_email": [{ "name": "EMAIL" }]
+    }
+  }
 }

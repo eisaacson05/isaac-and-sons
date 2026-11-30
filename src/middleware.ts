@@ -1,8 +1,14 @@
 import { defineMiddleware } from 'astro:middleware';
 import { env } from 'cloudflare:workers';
 import { isAdminRequest } from './lib/access';
+import { site } from './site.config';
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  // www is only an alias: send it to the bare domain.
+  if (context.url.hostname === `www.${site.domain}`) {
+    return context.redirect(`${site.url}${context.url.pathname}${context.url.search}`, 301);
+  }
+
   const path = context.url.pathname;
   const isAdmin = path === '/admin' || path.startsWith('/admin/');
 
