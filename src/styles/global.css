@@ -195,7 +195,7 @@ img {
 .project-grid {
   display: grid;
   gap: var(--space-5);
-  margin: 0;
+  margin: var(--space-5) 0 0;
   padding: 0;
   list-style: none;
 }

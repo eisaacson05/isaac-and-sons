@@ -1,0 +1,55 @@
+---
+import '../styles/global.css';
+import '../styles/admin.css';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const links = [
+  { href: '/admin', label: 'Projects' },
+  { href: '/admin/testimonials', label: 'Testimonials' },
+  { href: '/admin/submissions', label: 'Contact submissions' },
+];
+const path = Astro.url.pathname;
+const isCurrent = (href: string) =>
+  href === '/admin' ? path === '/admin' || path.startsWith('/admin/projects') : path.startsWith(href);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title} | Admin</title>
+  </head>
+  <body>
+    <p class="admin-narrow">The admin is desktop only. Open it on a wider screen.</p>
+    <div class="admin">
+      <header class="admin-header">
+        <div class="container admin-header__inner">
+          <strong>Isaac &amp; Sons admin</strong>
+          <nav aria-label="Admin">
+            <ul>
+              {
+                links.map((link) => (
+                  <li>
+                    <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
+                      {link.label}
+                    </a>
+                  </li>
+                ))
+              }
+              <li><a href="/">View site</a></li>
+            </ul>
+          </nav>
+        </div>
+      </header>
+      <main class="container admin-main">
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>

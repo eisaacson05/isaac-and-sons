@@ -1,0 +1,75 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { createProject, listAllProjects, slugTaken } from '../../lib/db';
+import { slugify } from '../../lib/slug';
+
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const title = String(form.get('title') ?? '').trim();
+  const base = slugify(title);
+  if (!title || !base) {
+    error = 'Enter a title that contains letters or numbers.';
+  } else {
+    // The slug comes from the title; add -2, -3... if it is already used.
+    let slug = base;
+    for (let n = 2; await slugTaken(slug); n++) slug = `${base}-${n}`;
+    const id = await createProject(title, slug, '');
+    return Astro.redirect(`/admin/projects/${id}`);
+  }
+}
+
+const projects = await listAllProjects();
+---
+
+<Admin title="Projects">
+  <h1>Projects</h1>
+
+  <form method="post" class="card-form">
+    <div class="field">
+      <label for="title">New project title</label>
+      <input id="title" name="title" type="text" required maxlength="200" />
+      {error && <p class="field-error">{error}</p>}
+      <p class="hint">Creates a draft. You add the description and images on the next page.</p>
+    </div>
+    <button class="button" type="submit">Create draft</button>
+  </form>
+
+  {
+    projects.length === 0 ? (
+      <p class="muted">No projects yet.</p>
+    ) : (
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col">Title</th>
+            <th scope="col">Status</th>
+            <th scope="col">Images</th>
+            <th scope="col">Created</th>
+            <th scope="col">Public page</th>
+          </tr>
+        </thead>
+        <tbody>
+          {projects.map((project) => (
+            <tr>
+              <td>
+                <a href={`/admin/projects/${project.id}`}>{project.title}</a>
+              </td>
+              <td>{project.status}</td>
+              <td>{project.image_count}</td>
+              <td>{project.created_at.slice(0, 10)}</td>
+              <td>
+                {project.status === 'published' ? (
+                  <a href={`/portfolio/${project.slug}`}>/portfolio/{project.slug}</a>
+                ) : (
+                  <span class="muted">not public</span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )
+  }
+</Admin>

@@ -1,0 +1,45 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { listSubmissions } from '../../lib/db';
+
+const submissions = await listSubmissions();
+---
+
+<Admin title="Contact submissions">
+  <h1>Contact submissions</h1>
+  <p class="muted">
+    Every message sent through the contact form, newest first. Times are UTC. This list is a
+    backup in case an email goes missing.
+  </p>
+
+  {
+    submissions.length === 0 ? (
+      <p class="muted">No submissions yet.</p>
+    ) : (
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th scope="col">Received</th>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Message</th>
+            <th scope="col">Emailed</th>
+          </tr>
+        </thead>
+        <tbody>
+          {submissions.map((s) => (
+            <tr>
+              <td>{s.created_at}</td>
+              <td>{s.name}</td>
+              <td>
+                <a href={`mailto:${s.email}`}>{s.email}</a>
+              </td>
+              <td class="message">{s.message}</td>
+              <td>{s.email_sent ? 'yes' : 'no'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )
+  }
+</Admin>

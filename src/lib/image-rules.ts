@@ -102,23 +102,24 @@ export function isFourByThree({ width, height }: Size): boolean {
 const megabytes = (bytes: number) => (bytes / 1024 / 1024).toFixed(1);
 
 /**
- * Check a file the user picked, before any processing.
- * `width` and `height` must already account for EXIF orientation.
+ * First check on a file the user picked: type (from its bytes) and size.
  * Returns a message explaining the problem, or null if the file is acceptable.
  */
-export function validateOriginal(file: {
-  type: ImageType | null;
-  bytes: number;
-  width: number;
-  height: number;
-}): string | null {
-  const { type, bytes, width, height } = file;
+export function checkFile(type: ImageType | null, bytes: number): string | null {
   if (!type) {
     return 'Not a JPEG, PNG, or WebP file. iPhone HEIC photos are not accepted.';
   }
   if (bytes > MAX_ORIGINAL_BYTES) {
     return `File is ${megabytes(bytes)} MB. The limit is ${megabytes(MAX_ORIGINAL_BYTES)} MB.`;
   }
+  return null;
+}
+
+/**
+ * Second check on a picked file, once it has been decoded: landscape 4:3 and
+ * large enough. The size must already account for EXIF orientation.
+ */
+export function checkDimensions({ width, height }: Size): string | null {
   const size = `${width} × ${height}`;
   if (height > width) {
     return `Image is ${size} (portrait). Only landscape 4:3 is accepted.`;
