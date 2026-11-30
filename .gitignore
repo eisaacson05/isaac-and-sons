@@ -10,3 +10,4 @@ playwright-report/
 worker-configuration.d.ts
 .DS_Store
 .provision.env
+.idea/
