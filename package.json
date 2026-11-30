@@ -7,18 +7,19 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "wrangler types --strict-vars false && astro dev",
-    "build": "wrangler types --strict-vars false && astro build",
+    "dev": "npm run types && astro dev",
+    "build": "npm run types && astro build",
     "preview": "astro preview",
-    "check": "wrangler types --strict-vars false && astro check",
+    "check": "npm run types && astro check",
     "test": "vitest run",
     "test:e2e": "rm -rf .wrangler/e2e && wrangler d1 migrations apply DB --local --persist-to .wrangler/e2e && playwright test",
     "migrate": "wrangler d1 migrations apply DB --local",
     "seed": "node scripts/seed.mjs",
     "ci:build": "npm test && npm run check && astro build",
     "ci:deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
-    "deploy:staging": "CLOUDFLARE_ENV=staging npm run ci:build && npm run ci:deploy",
-    "deploy:production": "CLOUDFLARE_ENV=production npm run ci:build && npm run ci:deploy"
+    "deploy:staging": "CLOUDFLARE_ENV=staging npm run ci:build && CLOUDFLARE_ENV=staging npm run ci:deploy",
+    "deploy:production": "CLOUDFLARE_ENV=production npm run ci:build && CLOUDFLARE_ENV=production npm run ci:deploy",
+    "types": "wrangler types --strict-vars false --env-file .dev.vars.example"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",

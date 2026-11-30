@@ -5,8 +5,9 @@
 //   node scripts/provision.mjs staging secrets    set the Worker's secrets (after the first deploy)
 //   (same for production)
 //
-// Needs `wrangler login` and an untracked .provision.env file; see README,
-// "Cloudflare infrastructure". Nothing secret is ever printed.
+// Needs an untracked .provision.env file with an API token; see README,
+// "Cloudflare infrastructure". Every call here uses that token (not your
+// `wrangler login`). Nothing secret is ever printed.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -28,9 +29,9 @@ const settings = Object.fromEntries(
     .filter((line) => line.includes('=') && !line.startsWith('#'))
     .map((line) => [line.slice(0, line.indexOf('=')).trim(), line.slice(line.indexOf('=') + 1).trim()]),
 );
-const { CLOUDFLARE_ACCOUNT_ID: accountId, OWNER_EMAIL: ownerEmail, CF_ACCESS_API_TOKEN: accessToken } = settings;
-if (!accountId || !ownerEmail || !accessToken) {
-  console.error('.provision.env must set CLOUDFLARE_ACCOUNT_ID, OWNER_EMAIL and CF_ACCESS_API_TOKEN.');
+const { CLOUDFLARE_ACCOUNT_ID: accountId, OWNER_EMAIL: ownerEmail, CLOUDFLARE_API_TOKEN: apiToken } = settings;
+if (!accountId || !ownerEmail || !apiToken) {
+  console.error('.provision.env must set CLOUDFLARE_ACCOUNT_ID, OWNER_EMAIL and CLOUDFLARE_API_TOKEN.');
   process.exit(1);
 }
 
@@ -47,20 +48,20 @@ const hostname = env === 'production' ? DOMAIN : `staging.${DOMAIN}`;
 // Staging: the whole site is behind Access. Production: only /admin.
 const accessDomain = env === 'production' ? `${DOMAIN}/admin` : hostname;
 
-/** Run wrangler pinned to the configured account and return its output. */
+/** Run wrangler with the token, pinned to the configured account, and return its output. */
 function wrangler(...args) {
   return execFileSync('npx', ['wrangler', ...args], {
     encoding: 'utf8',
-    env: { ...process.env, CLOUDFLARE_ACCOUNT_ID: accountId },
+    env: { ...process.env, CLOUDFLARE_ACCOUNT_ID: accountId, CLOUDFLARE_API_TOKEN: apiToken },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
 }
 
-/** Call the Cloudflare API with the Access token. */
+/** Call the Cloudflare API directly, for Access, which wrangler cannot manage. */
 async function api(method, path, body) {
   const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}${path}`, {
     method,
-    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+    headers: { Authorization: `Bearer ${apiToken}`, 'Content-Type': 'application/json' },
     body: body && JSON.stringify(body),
   });
   const data = await response.json();
@@ -150,7 +151,7 @@ async function secrets() {
   const file = join(dir, 'secrets.json');
   writeFileSync(file, JSON.stringify({ TURNSTILE_SECRET_KEY: widget.secret, CONTACT_TO_EMAIL: ownerEmail }));
   try {
-    wrangler('secret', 'bulk', file, '--name', names.worker);
+    wrangler('secret', 'bulk', file, '--env', env);
   } finally {
     rmSync(dir, { recursive: true });
   }

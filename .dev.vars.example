@@ -1,4 +1,10 @@
 # Copy to .dev.vars for local development. Never commit .dev.vars.
+# In staging and production these are Worker secrets instead.
+
 # Skips the Cloudflare Access check on /admin. Only honored by `astro dev`;
-# production builds do not contain the bypass code at all.
+# staging and production builds do not contain the bypass code at all.
 ADMIN_AUTH_BYPASS=true
+# Cloudflare's public Turnstile test secret (always passes).
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+# Locally, email is not sent; it is written to a file and logged.
+CONTACT_TO_EMAIL=owner@example.com

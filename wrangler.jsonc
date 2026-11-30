@@ -8,16 +8,14 @@
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "directory": "./dist", "binding": "ASSETS" },
 
+  // Local secrets (Turnstile secret key, contact email, admin bypass) come
+  // from .dev.vars; see .dev.vars.example.
   "vars": {
     "ENVIRONMENT": "local",
-    // Cloudflare's public Turnstile test keys (always pass).
+    // Cloudflare's public Turnstile test key (always passes).
     "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
-    "TURNSTILE_SECRET_KEY": "1x0000000000000000000000000000000AA",
-    "CONTACT_TO_EMAIL": "owner@example.com",
     "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": "",
-    // Set to "true" in .dev.vars to skip the Access check in `astro dev`.
-    "ADMIN_AUTH_BYPASS": "false"
+    "ACCESS_AUD": ""
   },
   "d1_databases": [
     {
@@ -41,15 +39,15 @@
       "observability": { "enabled": true },
       "vars": {
         "ENVIRONMENT": "staging",
-        "TURNSTILE_SITE_KEY": "TODO",
-        "ACCESS_TEAM_DOMAIN": "TODO",
-        "ACCESS_AUD": "TODO"
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAGaIBVc44Ras1FRm",
+        "ACCESS_TEAM_DOMAIN": "https://rough-queen-d464.cloudflareaccess.com",
+        "ACCESS_AUD": "4f0b7f3698267c2ea5724a26979a427d011bce6e2ee88ebba337cc63d4a89512"
       },
       "d1_databases": [
         {
           "binding": "DB",
           "database_name": "isaac-sons-db-staging",
-          "database_id": "TODO",
+          "database_id": "2f8b923e-c836-4548-bf27-f47365ac0c01",
           "migrations_dir": "migrations"
         }
       ],
