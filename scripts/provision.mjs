@@ -44,8 +44,8 @@ const names = {
   accessPolicy: `isaac-sons-allow-owner-${env}`,
 };
 const hostname = env === 'production' ? DOMAIN : `staging.${DOMAIN}`;
-// Staging: the whole site is behind Access. Production: only /admin.
-const accessDomain = env === 'production' ? `${DOMAIN}/admin` : hostname;
+// Only /admin is behind Access; the rest of the site is public.
+const accessDomain = `${hostname}/admin`;
 
 /** Run wrangler with the token, pinned to the configured account, and return its output. */
 function wrangler(...args) {

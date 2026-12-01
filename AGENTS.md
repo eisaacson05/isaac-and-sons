@@ -14,7 +14,8 @@ it accurate when behavior, commands, or infrastructure change.
   contact submissions. Schema lives in `migrations/`.
 - **R2** (`env.BUCKET`) holds project images, three size variants each, served
   by `src/pages/images/[file].ts` with immutable cache headers.
-- **Cloudflare Access** protects `/admin` (and all of staging).
+- **Cloudflare Access** protects `/admin`. The rest of staging is public but
+  marked noindex.
   `src/middleware.ts` also validates the Access JWT (`src/lib/access.ts`) for
   every `/admin` page and `/admin/api` request.
 - **Contact form**: Turnstile + honeypot, server validation, saved to D1, then

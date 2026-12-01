@@ -194,7 +194,7 @@ Worker, database, and bucket.
 | --- | --- | --- | --- |
 | URL | http://localhost:4321 | https://staging.isaacandsonsdesign.com | https://isaacandsonsdesign.com |
 | Git branch | any | `staging` | `main` |
-| Access | bypass in `.dev.vars` | whole site | `/admin` only |
+| Access | bypass in `.dev.vars` | `/admin` only | `/admin` only |
 | Search engines | blocked | blocked (`noindex`, robots.txt) | allowed |
 
 `wrangler.jsonc` holds all three: the top level is local, and `env.staging`
@@ -292,7 +292,7 @@ with `isaac-sons-` and ends with its environment.
 | D1 database | Projects, image rows, testimonials, settings, contact submissions | `isaac-sons-db-staging` (ID `2f8b923e-c836-4548-bf27-f47365ac0c01`) | `isaac-sons-db-production` (not created yet) | `wrangler d1 create <name>` |
 | R2 bucket | Project image files | `isaac-sons-images-staging` | `isaac-sons-images-production` (not created yet) | `wrangler r2 bucket create <name>` |
 | Turnstile widget | Spam check on the contact form | `isaac-sons-turnstile-staging` (site key `0x4AAAAAAGaIBVc44Ras1FRm`) | `isaac-sons-turnstile-production` (not created yet) | `wrangler turnstile widget create <name> --domain <hostname> --mode managed` |
-| Access application | Sign-in wall. Staging: the whole site. Production: `/admin` only | `isaac-sons-access-staging` (ID `a45bf93b-4807-457a-8466-90129d5eaf29`, AUD `4f0b7f36…9512`, full value in `wrangler.jsonc`) | `isaac-sons-access-production` (not created yet) | API: `POST /accounts/{account_id}/access/apps` with `type: self_hosted`, `session_duration: 24h` |
+| Access application | Sign-in wall in front of `/admin` (the rest of the site is public) | `isaac-sons-access-staging` (ID `a45bf93b-4807-457a-8466-90129d5eaf29`, AUD `4f0b7f36…9512`, full value in `wrangler.jsonc`) | `isaac-sons-access-production` (not created yet) | API: `POST /accounts/{account_id}/access/apps` with `type: self_hosted`, `session_duration: 24h` |
 | Access policy | Allows only the owner's email address | `isaac-sons-allow-owner-staging` (ID `85b38790-6321-4714-8c1a-3b6db56d907a`) | `isaac-sons-allow-owner-production` (not created yet) | Inline in the same API call: `decision: allow`, `include: [{ email }]` |
 | Worker secret `TURNSTILE_SECRET_KEY` | Verifies Turnstile tokens on the server | set | not set yet | `wrangler secret bulk`, value read from the widget |
 | Worker secret `CONTACT_TO_EMAIL` | Where contact form emails go (`hello@isaacandsonsdesign.com`) | set | not set yet | `wrangler secret bulk`, value fixed in the script |
