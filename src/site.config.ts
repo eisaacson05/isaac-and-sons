@@ -22,13 +22,13 @@ export const site = {
 // at the generated file, e.g. '/photos/portrait.jpg'.
 export const staticImages = {
   portrait: {
-    src: 'https://placehold.co/1200x1500.png?text=4:5+1200x1500',
+    src: '/photos/portrait_b.png',
     width: 1200,
     height: 1500,
     alt: 'Eric Isaacson',
   },
   minnesota: {
-    src: 'https://placehold.co/1920x1080.png?text=16:9+1920x1080',
+    src: '/photos/minnesota.png',
     width: 1920,
     height: 1080,
     alt: 'Minnesota landscape',
