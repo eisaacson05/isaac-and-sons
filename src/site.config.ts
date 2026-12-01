@@ -12,9 +12,7 @@ export const site = {
   // Contact form notifications are sent from this address.
   fromEmail: 'website@isaacandsonsdesign.com',
   location: 'Minneapolis, MN',
-  // Links with an empty URL are hidden.
-  // TODO: add the Instagram profile URL.
-  social: [{ label: 'Instagram', url: '' }],
+  social: [{ label: 'Instagram', url: 'https://www.instagram.com/isaacandsonsdesign' }],
 };
 
 // Static page images. These are placeholders until real photos are added.
@@ -34,7 +32,7 @@ export const staticImages = {
     alt: 'Minnesota landscape',
   },
   social: {
-    src: 'https://placehold.co/1200x630.png?text=1.91:1+1200x630',
+    src: 'https://www.instagram.com/isaacandsonsdesign',
     width: 1200,
     height: 630,
     alt: '',
