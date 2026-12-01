@@ -2,6 +2,7 @@
 import Logo from './Logo.astro';
 
 const links = [
+  { href: '/', label: 'Home' },
   { href: '/portfolio', label: 'Portfolio' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
@@ -17,7 +18,12 @@ const path = Astro.url.pathname;
         {
           links.map((link) => (
             <li>
-              <a href={link.href} aria-current={path.startsWith(link.href) ? 'page' : undefined}>
+              <a
+                href={link.href}
+                aria-current={
+                  (link.href === '/' ? path === '/' : path.startsWith(link.href)) ? 'page' : undefined
+                }
+              >
                 {link.label}
               </a>
             </li>

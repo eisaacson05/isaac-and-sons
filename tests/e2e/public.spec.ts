@@ -3,10 +3,10 @@ import { expect, test } from '@playwright/test';
 
 test.describe('public pages', () => {
   for (const [path, heading] of [
-    ['/', 'Measure twice, make once.'],
+    ['/', 'Custom wood products, built to order for your business.'],
     ['/portfolio', 'Portfolio'],
     ['/about', 'There are no sons.'],
-    ['/contact', 'Contact'],
+    ['/contact', 'Tell me what you want made.'],
   ]) {
     test(`${path} loads`, async ({ page }) => {
       // Do not wait for third-party resources (placeholder images, Turnstile).

@@ -49,7 +49,7 @@ if (Astro.request.method === 'POST') {
 
 <Base
   title="Contact"
-  description="Get in touch with Isaac & Sons Design in Minneapolis about a custom design and fabrication project."
+  description="Tell Isaac & Sons Design what you want made. Custom wood design and fabrication in Minneapolis, starting with a free consultation."
 >
   <script
     slot="head"
@@ -61,20 +61,14 @@ if (Astro.request.method === 'POST') {
   <section class="section">
     <div class="container contact">
       <div>
-        <h1>Contact</h1>
-        <div class="prose">
-          <p class="lead">Tell me what you want made.</p>
-          <p>
-            A rough description is fine: what it is, about how big, and when you need it. If
-            you're in Minnesota, I'm glad to meet in person and talk it through.
-          </p>
-          <p class="todo">TODO: say how quickly I usually reply.</p>
-        </div>
+        <p class="label">Contact</p>
+        <h1>Tell me what you want made.</h1>
+        <p class="lead">A rough description is enough. I reply within two business days.</p>
 
         {
           sent ? (
             <p class="notice notice--success" role="status">
-              Thanks. Your message was sent, and I'll get back to you by email.
+              Thanks. Your message was sent, and I'll reply by email within two business days.
             </p>
           ) : (
             <form method="post" class="contact__form">

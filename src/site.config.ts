@@ -7,7 +7,7 @@ export const site = {
   owner: 'Eric Isaacson',
   tagline: 'Measure twice, make once.',
   description:
-    'Custom design and fabrication in Minneapolis. Primarily wood, using CNC machining alongside traditional woodworking.',
+    'Custom wood products for businesses, designed and built to order in a one-person Minneapolis shop. One-offs, short runs and standing orders, prototyped first.',
   email: 'hello@isaacandsonsdesign.com',
   // Contact form notifications are sent from this address.
   fromEmail: 'website@isaacandsonsdesign.com',
