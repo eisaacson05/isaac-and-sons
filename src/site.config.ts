@@ -20,7 +20,7 @@ export const site = {
 // at the generated file, e.g. '/photos/portrait.jpg'.
 export const staticImages = {
   portrait: {
-    src: '/photos/portrait_b.png',
+    src: '/photos/portrait.png',
     width: 1200,
     height: 1500,
     alt: 'Eric Isaacson',
