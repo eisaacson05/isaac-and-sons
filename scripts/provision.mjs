@@ -42,7 +42,6 @@ const names = {
   turnstile: `isaac-sons-turnstile-${env}`,
   accessApp: `isaac-sons-access-${env}`,
   accessPolicy: `isaac-sons-allow-owner-${env}`,
-  emailRule: 'isaac-sons-hello-forward',
 };
 const hostname = env === 'production' ? DOMAIN : `staging.${DOMAIN}`;
 // Staging: the whole site is behind Access. Production: only /admin.
@@ -121,24 +120,15 @@ async function access() {
   return { teamDomain: `https://${organization.auth_domain}`, aud: app.aud };
 }
 
-/** Email Routing is shared by both environments: hello@ forwards to the owner. */
+/**
+ * Contact form emails go to the hello@ inbox (Google Workspace). On the free
+ * plan Cloudflare sends only to verified destination addresses.
+ */
 async function email() {
-  if (!wrangler('email', 'routing', 'settings', DOMAIN).match(/enabled:?\s+true/i)) {
-    wrangler('email', 'routing', 'enable', DOMAIN);
-    log(`Email Routing on ${DOMAIN}`, 'created');
-  } else log(`Email Routing on ${DOMAIN}`, 'exists');
-
-  if (!wrangler('email', 'routing', 'addresses', 'list').includes(ownerEmail)) {
-    wrangler('email', 'routing', 'addresses', 'create', ownerEmail);
-    log('Destination address (owner email)', 'created', '- CHECK YOUR INBOX and click the verification link');
-  } else log('Destination address (owner email)', 'exists');
-
-  if (!wrangler('email', 'routing', 'rules', 'list', DOMAIN).includes(HELLO_ADDRESS)) {
-    wrangler('email', 'routing', 'rules', 'create', DOMAIN, '--name', names.emailRule,
-      '--match-type', 'literal', '--match-field', 'to', '--match-value', HELLO_ADDRESS,
-      '--action-type', 'forward', '--action-value', ownerEmail);
-    log(`${names.emailRule} (${HELLO_ADDRESS})`, 'created');
-  } else log(`${names.emailRule} (${HELLO_ADDRESS})`, 'exists');
+  if (!wrangler('email', 'routing', 'addresses', 'list').includes(HELLO_ADDRESS)) {
+    wrangler('email', 'routing', 'addresses', 'create', HELLO_ADDRESS);
+    log(`Destination address (${HELLO_ADDRESS})`, 'created', '- CHECK THE hello@ INBOX and click the verification link');
+  } else log(`Destination address (${HELLO_ADDRESS})`, 'exists');
 }
 
 /** Set the Worker's secrets. The Worker must have been deployed once. */
@@ -149,7 +139,7 @@ async function secrets() {
 
   const dir = mkdtempSync(join(tmpdir(), 'provision-'));
   const file = join(dir, 'secrets.json');
-  writeFileSync(file, JSON.stringify({ TURNSTILE_SECRET_KEY: widget.secret, CONTACT_TO_EMAIL: ownerEmail }));
+  writeFileSync(file, JSON.stringify({ TURNSTILE_SECRET_KEY: widget.secret, CONTACT_TO_EMAIL: HELLO_ADDRESS }));
   try {
     wrangler('secret', 'bulk', file, '--env', env);
   } finally {

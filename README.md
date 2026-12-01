@@ -6,7 +6,8 @@ contact form, with a small admin for projects and testimonials.
 It is an [Astro](https://astro.build) site, server-rendered on a Cloudflare
 Worker. Data is in Cloudflare D1, images are in R2, the admin is protected by
 Cloudflare Access, and the contact form uses Turnstile and Cloudflare's
-`send_email` binding. Everything fits in Cloudflare's free tiers.
+`send_email` binding. Everything fits in Cloudflare's free tiers. The
+`hello@` mailbox is a Google Workspace account (paid, separate from Cloudflare).
 
 ## Contents
 
@@ -294,7 +295,7 @@ with `isaac-sons-` and ends with its environment.
 | Access application | Sign-in wall. Staging: the whole site. Production: `/admin` only | `isaac-sons-access-staging` (ID `a45bf93b-4807-457a-8466-90129d5eaf29`, AUD `4f0b7f36…9512`, full value in `wrangler.jsonc`) | `isaac-sons-access-production` (not created yet) | API: `POST /accounts/{account_id}/access/apps` with `type: self_hosted`, `session_duration: 24h` |
 | Access policy | Allows only the owner's email address | `isaac-sons-allow-owner-staging` (ID `85b38790-6321-4714-8c1a-3b6db56d907a`) | `isaac-sons-allow-owner-production` (not created yet) | Inline in the same API call: `decision: allow`, `include: [{ email }]` |
 | Worker secret `TURNSTILE_SECRET_KEY` | Verifies Turnstile tokens on the server | set | not set yet | `wrangler secret bulk`, value read from the widget |
-| Worker secret `CONTACT_TO_EMAIL` | Where contact form emails go (the owner's personal address) | set | not set yet | `wrangler secret bulk`, value from `.provision.env` |
+| Worker secret `CONTACT_TO_EMAIL` | Where contact form emails go (`hello@isaacandsonsdesign.com`) | set | not set yet | `wrangler secret bulk`, value fixed in the script |
 
 All of the "Created by" commands except `wrangler deploy` are run by
 `node scripts/provision.mjs <staging|production>`, which checks for each
@@ -304,14 +305,14 @@ resource by name first and is safe to re-run.
 
 | Resource | What it is for | Details | Created by |
 | --- | --- | --- | --- |
-| Email Routing on the zone | Receives mail for the domain | Enabled on `isaacandsonsdesign.com`. Cloudflare added three `MX` records, an SPF `TXT` record, and a DKIM `TXT` record (`cf2024-1._domainkey`) | `wrangler email routing enable isaacandsonsdesign.com` |
-| Routing rule `isaac-sons-hello-forward` | Forwards `hello@isaacandsonsdesign.com` to the owner's address | Rule ID `99fafd1cd40e40e4b819da71e65dfab6` | `wrangler email routing rules create isaacandsonsdesign.com --name isaac-sons-hello-forward --match-type literal --match-field to --match-value hello@isaacandsonsdesign.com --action-type forward --action-value <owner email>` |
-| Destination address | The verified address mail may be forwarded and sent to | The owner's address. It already existed, verified, in this account before the project, so the script left it alone | In a new account: `wrangler email routing addresses create <owner email>`, then click the link in the verification email |
-| `send_email` binding (`EMAIL`) | Sends contact form notifications from `website@isaacandsonsdesign.com` | Declared in `wrangler.jsonc`. On the free plan it can send only to verified destination addresses, which is all this site needs | `wrangler deploy` |
+| Google Workspace mailbox | The `hello@isaacandsonsdesign.com` inbox: receives mail for the domain and sends replies | One user, `hello@`. DNS: `MX` to `smtp.google.com`, SPF `TXT` including `_spf.google.com`, DKIM `TXT` at `google._domainkey` | Manual (Google Workspace sign-up and Admin console) |
+| Email Sending on the zone | Lets the Worker send from the domain | Onboarded on `isaacandsonsdesign.com`. Cloudflare added `MX`, SPF and DKIM records on `cf-bounce`, and a `_dmarc` record (`p=reject`) | Manual: **Compute > Email Service > Email Sending > Onboard Domain** |
+| Destination address | The verified address the Worker may send to | `hello@isaacandsonsdesign.com` | `wrangler email routing addresses create hello@isaacandsonsdesign.com`, then click the link in the verification email (it arrives in the `hello@` inbox) |
+| `send_email` binding (`EMAIL`) | Sends contact form notifications from `website@isaacandsonsdesign.com` (a sender name only, not a mailbox) | Declared in `wrangler.jsonc`. On the free plan it can send only to verified destination addresses, which is all this site needs | `wrangler deploy` |
 | Zero Trust organization | Hosts the Access sign-in page | Team domain `rough-queen-d464.cloudflareaccess.com`, login method "Cloudflare". Both existed before the project | Manual (Zero Trust onboarding) |
 
-The catch-all email rule is Cloudflare's default (disabled, drop) and was not
-changed.
+Cloudflare Email Routing is no longer used: mail for the domain goes to
+Google. A leftover `cf2024-1._domainkey` record from it is harmless.
 
 ### Where the settings live
 
@@ -328,8 +329,11 @@ changed.
 2. Enabled R2 on the account.
 3. Completed Zero Trust onboarding.
 4. Created the provisioning API token and filled in `.provision.env`.
-5. Created the empty GitHub repository.
-6. Connected the repository to each Worker (see
+5. Signed up for Google Workspace with the `hello@` user and added its DNS
+   records (verification `TXT`, `MX`, SPF, DKIM).
+6. Onboarded the domain for Cloudflare Email Sending.
+7. Created the empty GitHub repository.
+8. Connected the repository to each Worker (see
    [Git integration settings](#git-integration-settings-cloudflare-workers-builds)).
 
 
@@ -338,6 +342,8 @@ changed.
 1. **Account prerequisites (dashboard, by hand):**
    - Add the domain to the Cloudflare account and wait for it to be active.
    - Enable R2 (**Storage & databases > R2**; the free tier is enough).
+   - Set up the `hello@` mailbox in Google Workspace and onboard the domain
+     under **Compute > Email Service > Email Sending**.
    - Complete Zero Trust onboarding (**Zero Trust**, choose a team name and
      the free plan) and make sure at least one login method exists under
      **Settings > Authentication**.
@@ -347,8 +353,7 @@ changed.
      **Workers Scripts** Edit, **Email Routing Addresses** Edit,
      **Access: Apps and Policies** Edit,
      **Access: Organizations, Identity Providers, and Groups** Read
-   - Zone (the site's domain): **Zone** Read, **DNS** Edit,
-     **Email Routing Rules** Edit
+   - Zone (the site's domain): **Zone** Read, **DNS** Edit
 
    This list comes from Cloudflare's permission reference. Provisioning was
    actually run with a broader token, so the exact minimum is not tested.
@@ -364,7 +369,7 @@ changed.
    node scripts/seed.mjs staging                # optional: fake sample content
    ```
    If the script reports that it created the destination address, click the
-   link in the verification email Cloudflare sends you.
+   link in the verification email Cloudflare sends to the `hello@` inbox.
 6. **Production:** the same three commands with `production` (do not seed).
 7. **Connect the repository** to both Workers, as described under
    [Git integration settings](#git-integration-settings-cloudflare-workers-builds).

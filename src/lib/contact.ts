@@ -37,7 +37,7 @@ export async function verifyTurnstile(token: string, ip: string): Promise<boolea
 
 /** Email the submission to Eric. Throws if sending fails. */
 export async function sendContactEmail(fields: ContactFields): Promise<void> {
-  // Eric's personal address is a Worker secret, so it stays out of the repo.
+  // Set by scripts/provision.mjs to the hello@ inbox.
   const to = env.CONTACT_TO_EMAIL;
   if (!to) throw new Error('CONTACT_TO_EMAIL is not set');
 
